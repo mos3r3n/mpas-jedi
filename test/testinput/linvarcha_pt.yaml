@@ -1,12 +1,26 @@
 # Adjoint test of the linearized power transform of hydrometeors in Model2GeoVars:
 #   d<name> = (dq/dz)|traj * d<name>_pt,  for layer mass content and identity geovars
 linear variable change tests:
+# (a) identity geovars only: d<name> = (dq/dz) d<name>_pt  (pure diagonal scaling;
+#     with exponent 1.0 the slope is exactly 1, so the adjoint test must give exactly 0)
 - linear variable change:
     linear variable change name: Model2GeoVars
-    input variables:
-    - rain_water_pt
-    - snow_water_pt
-    - graupel_pt
+    input variables: [rain_water_pt, snow_water_pt, graupel_pt]
+    output variables: [rain_water, snow_water, graupel]
+  test inverse: 0
+# (b) layer mass content only: adds the (p_k - p_k+1)/g factor
+- linear variable change:
+    linear variable change name: Model2GeoVars
+    input variables: [rain_water_pt, snow_water_pt, graupel_pt]
+    output variables:
+    - mass_content_of_rain_in_atmosphere_layer
+    - mass_content_of_snow_in_atmosphere_layer
+    - mass_content_of_graupel_in_atmosphere_layer
+  test inverse: 0
+# (c) both together (what the all-sky operator uses)
+- linear variable change:
+    linear variable change name: Model2GeoVars
+    input variables: [rain_water_pt, snow_water_pt, graupel_pt]
     output variables:
     - mass_content_of_rain_in_atmosphere_layer
     - mass_content_of_snow_in_atmosphere_layer
