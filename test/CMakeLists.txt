@@ -126,6 +126,7 @@ list( APPEND mpas_testinput
   testinput/lgetkf.yaml
   testinput/lgetkf_height_vloc.yaml
   testinput/linvarcha.yaml
+  testinput/linvarcha_pt.yaml
   testinput/model.yaml
   testinput/obslocalization.yaml
   testinput/obslocalization_vertical.yaml
@@ -683,6 +684,7 @@ if( NOT ${RECALIBRATE_CTEST_REFS} STREQUAL "ON" )
     add_mpasjedi_unit_test( CLASS Increment       YAMLFILE increment )
     add_mpasjedi_unit_test( CLASS ErrorCovariance YAMLFILE errorcovariance )
     add_mpasjedi_unit_test( CLASS LinVarCha       YAMLFILE linvarcha )
+    add_mpasjedi_unit_test( CLASS LinVarCha       YAMLFILE linvarcha_pt )
     add_mpasjedi_unit_test( CLASS GeometryIterator YAMLFILE geometry_iterator_2d NPE 2 )
     add_mpasjedi_unit_test( CLASS GeometryIterator YAMLFILE geometry_iterator_3d NPE 2 )
     add_mpasjedi_unit_test( CLASS GetValues       YAMLFILE getvalues )

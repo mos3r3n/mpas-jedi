@@ -1,0 +1,38 @@
+# Adjoint test of the linearized power transform of hydrometeors in Model2GeoVars:
+#   d<name> = (dq/dz)|traj * d<name>_pt,  for layer mass content and identity geovars
+linear variable change tests:
+- linear variable change:
+    linear variable change name: Model2GeoVars
+    input variables:
+    - rain_water_pt
+    - snow_water_pt
+    - graupel_pt
+    output variables:
+    - mass_content_of_rain_in_atmosphere_layer
+    - mass_content_of_snow_in_atmosphere_layer
+    - mass_content_of_graupel_in_atmosphere_layer
+    - rain_water
+    - snow_water
+    - graupel
+  test inverse: 0
+geometry:
+  nml_file: "./Data/480km/namelist.atmosphere_2018041500"
+  streams_file: "./Data/480km/streams.atmosphere"
+  hydrometeor power transform exponent: 0.4
+  hydrometeor power transform qmin: 1.0e-8
+background:
+  filename: "./Data/480km/bg/mpasout.2018-04-15_00.00.00.nc"
+  date: '2018-04-15T00:00:00Z'
+  state variables:
+  - eastward_wind
+  - northward_wind
+  - air_temperature
+  - water_vapor_mixing_ratio_wrt_moist_air
+  - air_pressure_at_surface
+  - air_pressure          # trajectory for layer pressure thickness
+  - rain_water            # hydrometeor mixing ratios (trajectory of the power transform)
+  - snow_water
+  - graupel
+  - rain_water_pt         # power-transformed hydrometeors, diagnosed on read
+  - snow_water_pt
+  - graupel_pt
