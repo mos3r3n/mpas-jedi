@@ -46,7 +46,8 @@ class GeometryParameters : public oops::Parameters {
       "hydrometeor power transform qmin", 1.0e-8, this};
 
   /// recompute equivalent_reflectivity_factor from the analyzed hydrometeors in
-  /// State::add_incr with the MPAS model reflectivity diagnostic: none | mp_wsm6
+  /// State::add_incr with the MPAS model reflectivity diagnostic:
+  /// none | mp_wsm6 | mp_thompson
   oops::Parameter<std::string> update_reflectivity{
       "update reflectivity from hydrometeors", "none", this};
 

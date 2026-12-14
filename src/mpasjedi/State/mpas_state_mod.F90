@@ -249,7 +249,7 @@ subroutine update_reflectivity(self, ngrid)
    integer,            intent(in)    :: ngrid
 
    real(kind=RKIND), dimension(:,:), pointer :: refl, t, p, qv
-   real(kind=RKIND), allocatable :: qr(:,:), qs(:,:), qg(:,:)
+   real(kind=RKIND), allocatable :: qc(:,:), qr(:,:), nr(:,:), qs(:,:), qg(:,:)
    integer :: nlev
 
    if ( .not. ( self%has('air_temperature') .and. self%has('air_pressure') .and. &
@@ -262,14 +262,23 @@ subroutine update_reflectivity(self, ngrid)
    call self%get('air_temperature', t)
    call self%get('air_pressure', p)
    call self%get('water_vapor_mixing_ratio_wrt_dry_air', qv)
+   call hydrometeor_copy(self, 'cloud_liquid_water', 'mixing_ratio_of_cloud_liquid_water', &
+                         nlev, ngrid, qc)
    call hydrometeor_copy(self, 'rain_water', 'mixing_ratio_of_rain', nlev, ngrid, qr)
+   call hydrometeor_copy(self, 'rain_number_concentration', 'rain_number_concentration', &
+                         nlev, ngrid, nr)
+   if ( trim(self%geom%refl_update_scheme) == 'mp_thompson' .and. &
+        .not. self%has('rain_number_concentration') ) then
+      call abor1_ftn('mpas_state:update_reflectivity: mp_thompson needs rain_number_concentration '// &
+                     'in the state')
+   endif
    call hydrometeor_copy(self, 'snow_water', 'mixing_ratio_of_snow', nlev, ngrid, qs)
    call hydrometeor_copy(self, 'graupel', 'mixing_ratio_of_graupel', nlev, ngrid, qg)
 
    call refl10cm_from_hydrometeors(self%geom%refl_update_scheme, nlev, ngrid, &
                                    t(:,1:ngrid), p(:,1:ngrid), qv(:,1:ngrid), &
-                                   qr, qs, qg, refl(:,1:ngrid))
-   deallocate(qr, qs, qg)
+                                   qc, qr, nr, qs, qg, refl(:,1:ngrid))
+   deallocate(qc, qr, nr, qs, qg)
 
 end subroutine update_reflectivity
 

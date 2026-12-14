@@ -231,8 +231,10 @@ subroutine geo_setup(self, f_conf, f_comm)
    ! reflectivity recomputed from the analyzed hydrometeors in State::add_incr
    call f_conf%get_or_die("update reflectivity from hydrometeors", str)
    self % refl_update_scheme = str
-   if (trim(self%refl_update_scheme) /= 'none' .and. trim(self%refl_update_scheme) /= 'mp_wsm6') &
-      call abor1_ftn("geo_setup: update reflectivity from hydrometeors must be none or mp_wsm6")
+   if (trim(self%refl_update_scheme) /= 'none' .and. trim(self%refl_update_scheme) /= 'mp_wsm6' &
+       .and. trim(self%refl_update_scheme) /= 'mp_thompson') &
+      call abor1_ftn("geo_setup: update reflectivity from hydrometeors must be none, mp_wsm6 "// &
+                     "or mp_thompson")
 
    if (allocated(geom_count)) then
       nprev = size(geom_count)
