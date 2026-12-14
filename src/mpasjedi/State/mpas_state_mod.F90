@@ -38,6 +38,7 @@ use mpas_saca_interface_mod, only: update_cloud_fields
 use mpas2ufo_vars_mod
 use mpas4da_mod
 use mpas_hydro_pt_mod, only: hydro_pt_add_incr
+use mpas_refl10cm_mod, only: refl10cm_from_hydrometeors
 
 implicit none
 
@@ -187,6 +188,16 @@ subroutine add_incr(self, increment)
          call q_to_w( ptrr2_sh(:,1:ngrid), ptrr2_qv(:,1:ngrid) )
       endif
 
+      ! Recompute the reflectivity from the analyzed hydrometeors, temperature, pressure and
+      ! water vapor with the MPAS model diagnostic (Geometry: "update reflectivity from
+      ! hydrometeors"); it replaces any analyzed reflectivity increment.
+      ! note: nonlinear change of variable
+      if ( trim(self%geom%refl_update_scheme) /= 'none' .and. &
+           self%has('equivalent_reflectivity_factor') ) then
+         call update_reflectivity(self, ngrid)
+         call da_posdef( self%subFields, ['equivalent_reflectivity_factor'])
+      endif
+
       ! Update pressure_p (pressure perturbation) , which is a diagnostic variable
       if ( self%has('pressure_p') .and. self%has('air_pressure') .and. &
            .not.increment%has('pressure_p') ) then
@@ -226,6 +237,65 @@ subroutine add_incr(self, increment)
    return
 
 end subroutine add_incr
+
+! ------------------------------------------------------------------------------
+
+!> Reflectivity from the state's hydrometeors (rain, snow, graupel; either naming family,
+!> zero when absent), air_temperature, air_pressure and the water vapor mixing ratio
+subroutine update_reflectivity(self, ngrid)
+
+   implicit none
+   class(mpas_fields), intent(inout) :: self
+   integer,            intent(in)    :: ngrid
+
+   real(kind=RKIND), dimension(:,:), pointer :: refl, t, p, qv
+   real(kind=RKIND), allocatable :: qr(:,:), qs(:,:), qg(:,:)
+   integer :: nlev
+
+   if ( .not. ( self%has('air_temperature') .and. self%has('air_pressure') .and. &
+                self%has('water_vapor_mixing_ratio_wrt_dry_air') ) ) then
+      call abor1_ftn('mpas_state:update_reflectivity: the state needs air_temperature, '// &
+                     'air_pressure and water_vapor_mixing_ratio_wrt_dry_air')
+   endif
+   nlev = self%geom%nVertLevels
+   call self%get('equivalent_reflectivity_factor', refl)
+   call self%get('air_temperature', t)
+   call self%get('air_pressure', p)
+   call self%get('water_vapor_mixing_ratio_wrt_dry_air', qv)
+   call hydrometeor_copy(self, 'rain_water', 'mixing_ratio_of_rain', nlev, ngrid, qr)
+   call hydrometeor_copy(self, 'snow_water', 'mixing_ratio_of_snow', nlev, ngrid, qs)
+   call hydrometeor_copy(self, 'graupel', 'mixing_ratio_of_graupel', nlev, ngrid, qg)
+
+   call refl10cm_from_hydrometeors(self%geom%refl_update_scheme, nlev, ngrid, &
+                                   t(:,1:ngrid), p(:,1:ngrid), qv(:,1:ngrid), &
+                                   qr, qs, qg, refl(:,1:ngrid))
+   deallocate(qr, qs, qg)
+
+end subroutine update_reflectivity
+
+! ------------------------------------------------------------------------------
+
+!> Copy of a hydrometeor mixing ratio under either name; zero if the state has neither
+subroutine hydrometeor_copy(self, name1, name2, nlev, ngrid, q)
+
+   implicit none
+   class(mpas_fields),            intent(inout) :: self
+   character(len=*),              intent(in)    :: name1, name2
+   integer,                       intent(in)    :: nlev, ngrid
+   real(kind=RKIND), allocatable, intent(out)   :: q(:,:)
+   real(kind=RKIND), dimension(:,:), pointer :: ptr
+
+   allocate(q(nlev, ngrid))
+   q = 0.0_RKIND
+   if ( self%has(name1) ) then
+      call self%get(name1, ptr)
+      q = ptr(1:nlev, 1:ngrid)
+   else if ( self%has(name2) ) then
+      call self%get(name2, ptr)
+      q = ptr(1:nlev, 1:ngrid)
+   endif
+
+end subroutine hydrometeor_copy
 
 ! ------------------------------------------------------------------------------
 !> Analytic Initialization for the MPAS Model

@@ -77,6 +77,7 @@ type :: mpas_geom
    real(kind=RKIND) :: regional_nn_fill_distance_in_km
    real(kind=RKIND) :: hydro_pt_exponent = 0.4_RKIND   ! power transform exponent p
    real(kind=RKIND) :: hydro_pt_qmin = 1.0e-8_RKIND    ! lower bound on q [kg/kg]
+   character(len=StrKIND) :: refl_update_scheme = 'none' ! reflectivity from hydrometeors
    real(kind=RKIND), dimension(:),   allocatable :: latCell, lonCell
    real(kind=RKIND), dimension(:),   allocatable :: areaCell
    real(kind=RKIND), dimension(:),   allocatable :: latEdge, lonEdge
@@ -226,6 +227,12 @@ subroutine geo_setup(self, f_conf, f_comm)
       call abor1_ftn("geo_setup: hydrometeor power transform exponent must be in (0,1]")
    if (self%hydro_pt_qmin <= 0.0_RKIND) &
       call abor1_ftn("geo_setup: hydrometeor power transform qmin must be > 0")
+
+   ! reflectivity recomputed from the analyzed hydrometeors in State::add_incr
+   call f_conf%get_or_die("update reflectivity from hydrometeors", str)
+   self % refl_update_scheme = str
+   if (trim(self%refl_update_scheme) /= 'none' .and. trim(self%refl_update_scheme) /= 'mp_wsm6') &
+      call abor1_ftn("geo_setup: update reflectivity from hydrometeors must be none or mp_wsm6")
 
    if (allocated(geom_count)) then
       nprev = size(geom_count)
@@ -757,6 +764,7 @@ subroutine geo_clone(self, other)
    self % regional_nn_fill_distance_in_km = other % regional_nn_fill_distance_in_km
    self % hydro_pt_exponent = other % hydro_pt_exponent
    self % hydro_pt_qmin     = other % hydro_pt_qmin
+   self % refl_update_scheme = other % refl_update_scheme
 
    self%afunctionspace = atlas_functionspace(other%afunctionspace%c_ptr())
 

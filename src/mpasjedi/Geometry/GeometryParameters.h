@@ -45,6 +45,11 @@ class GeometryParameters : public oops::Parameters {
   oops::Parameter<double> hydro_pt_qmin{
       "hydrometeor power transform qmin", 1.0e-8, this};
 
+  /// recompute equivalent_reflectivity_factor from the analyzed hydrometeors in
+  /// State::add_incr with the MPAS model reflectivity diagnostic: none | mp_wsm6
+  oops::Parameter<std::string> update_reflectivity{
+      "update reflectivity from hydrometeors", "none", this};
+
   /// yaml filename that contains the list of variables to be kept
   /// when "deallocate non-da fields" is true
   oops::Parameter<std::string> kept_fields_file{ "kept fields file", "keptvars.yaml", this};
