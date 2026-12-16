@@ -127,6 +127,7 @@ list( APPEND mpas_testinput
   testinput/eakf_vloc.yaml
   testinput/lgetkf.yaml
   testinput/lgetkf_height_vloc.yaml
+  testinput/lgetkf_sparse.yaml
   testinput/qceff_normal.yaml
   testinput/qceff_probit.yaml
   testinput/qceff_rhf.yaml
@@ -196,6 +197,7 @@ list( APPEND mpas_testoutput
   testoutput/eakf_vloc.ref
   testoutput/lgetkf.ref
   testoutput/lgetkf_height_vloc.ref
+  testoutput/lgetkf_sparse.ref
   testoutput/qceff_normal.ref
   testoutput/qceff_probit.ref
   testoutput/qceff_rhf.ref
@@ -1027,6 +1029,14 @@ add_mpasjedi_application_test(
 
 add_mpasjedi_application_test(
     NAME lgetkf
+    NPE 4
+    APPLICATION enkf
+    ${RECALIBRATE})
+
+# sparse localization (local observations from a KD-tree, no dense localization vectors),
+# checked against the dense form at every grid point; reference = lgetkf.ref (same result)
+add_mpasjedi_application_test(
+    NAME lgetkf_sparse
     NPE 4
     APPLICATION enkf
     ${RECALIBRATE})
