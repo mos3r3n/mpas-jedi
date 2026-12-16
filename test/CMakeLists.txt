@@ -124,11 +124,13 @@ list( APPEND mpas_testinput
   testinput/increment.yaml
   testinput/letkf_3dloc.yaml
   testinput/eakf.yaml
+  testinput/eakf_vloc.yaml
   testinput/lgetkf.yaml
   testinput/lgetkf_height_vloc.yaml
   testinput/qceff_normal.yaml
   testinput/qceff_probit.yaml
   testinput/qceff_rhf.yaml
+  testinput/qceff_vloc.yaml
   testinput/linvarcha.yaml
   testinput/linvarcha_pt.yaml
   testinput/model.yaml
@@ -191,11 +193,13 @@ list( APPEND mpas_testoutput
   testoutput/hofx4d_pseudo.ref
   testoutput/letkf_3dloc.ref
   testoutput/eakf.ref
+  testoutput/eakf_vloc.ref
   testoutput/lgetkf.ref
   testoutput/lgetkf_height_vloc.ref
   testoutput/qceff_normal.ref
   testoutput/qceff_probit.ref
   testoutput/qceff_rhf.ref
+  testoutput/qceff_vloc.ref
   testoutput/parameters_bumpcov.ref
   testoutput/parameters_bumploc.ref
   testoutput/parameters_bumploc_regional.ref
@@ -1028,9 +1032,10 @@ add_mpasjedi_application_test(
     ${RECALIBRATE})
 
 # sequential solvers (oops SequentialEnsembleSolver): EAKF; QCEFF with normal priors (same
-# result as EAKF), rank histogram priors, and probit-space regression
+# result as EAKF), rank histogram priors, and probit-space regression; *_vloc: 3D iterator and
+# AMSU-A vertical localization at the height of each channel's weighting-function peak
 # (references copied from lgetkf.ref: recalibrate)
-foreach(SEQ_TEST eakf qceff_normal qceff_rhf qceff_probit)
+foreach(SEQ_TEST eakf qceff_normal qceff_rhf qceff_probit eakf_vloc qceff_vloc)
 add_mpasjedi_application_test(
     NAME ${SEQ_TEST}
     NPE 4
