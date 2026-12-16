@@ -220,6 +220,8 @@ local ensemble DA:
   solver: QCEFF
   qceff:
     default: {prior: normal}
+  sequential:
+    horizontal cutoff: 5.0e6     # = horizontal localization lengthscale
 
 output:
   filename: Data/enkf/model/mem%{member}%/an.qceff_normal.$Y-$M-$D_$h.$m.$s.nc

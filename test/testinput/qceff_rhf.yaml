@@ -219,6 +219,7 @@ driver:
 local ensemble DA:
   solver: QCEFF
   sequential:
+    horizontal cutoff: 5.0e6     # = horizontal localization lengthscale
     observation order: location
 
 output:

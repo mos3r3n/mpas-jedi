@@ -223,6 +223,7 @@ local ensemble DA:
     - name: GnssroRefNCEP
       lower bound: 0.0
   sequential:
+    horizontal cutoff: 5.0e6     # = horizontal localization lengthscale
     observation order: location
     probit regression: true
     state bounds:
