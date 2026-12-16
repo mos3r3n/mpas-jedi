@@ -131,6 +131,7 @@ list( APPEND mpas_testinput
   testinput/lpf.yaml
   testinput/lgetkf_lpf.yaml
   testinput/lgetkf_lpf_column.yaml
+  testinput/lgetkf_lpf_twostage.yaml
   testinput/qceff_kde.yaml
   testinput/qceff_normal.yaml
   testinput/qceff_probit.yaml
@@ -205,6 +206,7 @@ list( APPEND mpas_testoutput
   testoutput/lpf.ref
   testoutput/lgetkf_lpf.ref
   testoutput/lgetkf_lpf_column.ref
+  testoutput/lgetkf_lpf_twostage.ref
   testoutput/qceff_kde.ref
   testoutput/qceff_normal.ref
   testoutput/qceff_probit.ref
@@ -1051,8 +1053,9 @@ add_mpasjedi_application_test(
 
 # GETKF blended with the local particle filter (local ensemble DA.lpf, hybrid alpha 0.5):
 # PF weights per model level with the observers' 'lpf vertical localizations' (lgetkf_lpf),
-# or one set per column (lgetkf_lpf_column); references copied from lgetkf.ref: recalibrate
-foreach(LPF_TEST lgetkf_lpf lgetkf_lpf_column)
+# or one set per column (lgetkf_lpf_column); two-stage with adaptive selection
+# (lgetkf_lpf_twostage); references copied from lgetkf.ref: recalibrate
+foreach(LPF_TEST lgetkf_lpf lgetkf_lpf_column lgetkf_lpf_twostage)
   add_mpasjedi_application_test(
       NAME ${LPF_TEST}
       NPE 4
