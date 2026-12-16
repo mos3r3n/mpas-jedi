@@ -129,6 +129,8 @@ list( APPEND mpas_testinput
   testinput/lgetkf_height_vloc.yaml
   testinput/lgetkf_sparse.yaml
   testinput/lpf.yaml
+  testinput/lgetkf_lpf.yaml
+  testinput/lgetkf_lpf_column.yaml
   testinput/qceff_kde.yaml
   testinput/qceff_normal.yaml
   testinput/qceff_probit.yaml
@@ -201,6 +203,8 @@ list( APPEND mpas_testoutput
   testoutput/lgetkf_height_vloc.ref
   testoutput/lgetkf_sparse.ref
   testoutput/lpf.ref
+  testoutput/lgetkf_lpf.ref
+  testoutput/lgetkf_lpf_column.ref
   testoutput/qceff_kde.ref
   testoutput/qceff_normal.ref
   testoutput/qceff_probit.ref
@@ -1044,6 +1048,17 @@ add_mpasjedi_application_test(
     NPE 4
     APPLICATION enkf
     ${RECALIBRATE})
+
+# GETKF blended with the local particle filter (local ensemble DA.lpf, hybrid alpha 0.5):
+# PF weights per model level with the observers' 'lpf vertical localizations' (lgetkf_lpf),
+# or one set per column (lgetkf_lpf_column); references copied from lgetkf.ref: recalibrate
+foreach(LPF_TEST lgetkf_lpf lgetkf_lpf_column)
+  add_mpasjedi_application_test(
+      NAME ${LPF_TEST}
+      NPE 4
+      APPLICATION enkf
+      ${RECALIBRATE})
+endforeach()
 
 # sparse localization (local observations from a KD-tree, no dense localization vectors),
 # checked against the dense form at every grid point; reference = lgetkf.ref (same result)
