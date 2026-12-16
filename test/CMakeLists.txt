@@ -123,8 +123,12 @@ list( APPEND mpas_testinput
   testinput/hofx4d_pseudo.yaml
   testinput/increment.yaml
   testinput/letkf_3dloc.yaml
+  testinput/eakf.yaml
   testinput/lgetkf.yaml
   testinput/lgetkf_height_vloc.yaml
+  testinput/qceff_normal.yaml
+  testinput/qceff_probit.yaml
+  testinput/qceff_rhf.yaml
   testinput/linvarcha.yaml
   testinput/linvarcha_pt.yaml
   testinput/model.yaml
@@ -186,8 +190,12 @@ list( APPEND mpas_testoutput
   testoutput/hofx4d.ref
   testoutput/hofx4d_pseudo.ref
   testoutput/letkf_3dloc.ref
+  testoutput/eakf.ref
   testoutput/lgetkf.ref
   testoutput/lgetkf_height_vloc.ref
+  testoutput/qceff_normal.ref
+  testoutput/qceff_probit.ref
+  testoutput/qceff_rhf.ref
   testoutput/parameters_bumpcov.ref
   testoutput/parameters_bumploc.ref
   testoutput/parameters_bumploc_regional.ref
@@ -1018,6 +1026,17 @@ add_mpasjedi_application_test(
     NPE 4
     APPLICATION enkf
     ${RECALIBRATE})
+
+# sequential solvers (oops SequentialEnsembleSolver): EAKF; QCEFF with normal priors (same
+# result as EAKF), rank histogram priors, and probit-space regression
+# (references copied from lgetkf.ref: recalibrate)
+foreach(SEQ_TEST eakf qceff_normal qceff_rhf qceff_probit)
+add_mpasjedi_application_test(
+    NAME ${SEQ_TEST}
+    NPE 4
+    APPLICATION enkf
+    ${RECALIBRATE})
+endforeach()
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU" AND
         CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL "11" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS "13")
