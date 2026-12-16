@@ -128,6 +128,7 @@ list( APPEND mpas_testinput
   testinput/lgetkf.yaml
   testinput/lgetkf_height_vloc.yaml
   testinput/lgetkf_sparse.yaml
+  testinput/qceff_kde.yaml
   testinput/qceff_normal.yaml
   testinput/qceff_probit.yaml
   testinput/qceff_rhf.yaml
@@ -198,6 +199,7 @@ list( APPEND mpas_testoutput
   testoutput/lgetkf.ref
   testoutput/lgetkf_height_vloc.ref
   testoutput/lgetkf_sparse.ref
+  testoutput/qceff_kde.ref
   testoutput/qceff_normal.ref
   testoutput/qceff_probit.ref
   testoutput/qceff_rhf.ref
@@ -1045,7 +1047,7 @@ add_mpasjedi_application_test(
 # result as EAKF), rank histogram priors, and probit-space regression; *_vloc: 3D iterator and
 # AMSU-A vertical localization at the height of each channel's weighting-function peak
 # (references copied from lgetkf.ref: recalibrate)
-foreach(SEQ_TEST eakf qceff_normal qceff_rhf qceff_probit eakf_vloc qceff_vloc)
+foreach(SEQ_TEST eakf qceff_normal qceff_rhf qceff_kde qceff_probit eakf_vloc qceff_vloc)
 add_mpasjedi_application_test(
     NAME ${SEQ_TEST}
     NPE 4
