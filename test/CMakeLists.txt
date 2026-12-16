@@ -128,6 +128,7 @@ list( APPEND mpas_testinput
   testinput/lgetkf.yaml
   testinput/lgetkf_height_vloc.yaml
   testinput/lgetkf_sparse.yaml
+  testinput/lpf.yaml
   testinput/qceff_kde.yaml
   testinput/qceff_normal.yaml
   testinput/qceff_probit.yaml
@@ -199,6 +200,7 @@ list( APPEND mpas_testoutput
   testoutput/lgetkf.ref
   testoutput/lgetkf_height_vloc.ref
   testoutput/lgetkf_sparse.ref
+  testoutput/lpf.ref
   testoutput/qceff_kde.ref
   testoutput/qceff_normal.ref
   testoutput/qceff_probit.ref
@@ -1031,6 +1033,14 @@ add_mpasjedi_application_test(
 
 add_mpasjedi_application_test(
     NAME lgetkf
+    NPE 4
+    APPLICATION enkf
+    ${RECALIBRATE})
+
+# local particle filter in the LETKF framework (LNETF, tempering, hybrid with LETKF);
+# reference copied from lgetkf.ref: recalibrate
+add_mpasjedi_application_test(
+    NAME lpf
     NPE 4
     APPLICATION enkf
     ${RECALIBRATE})
