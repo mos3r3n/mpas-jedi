@@ -219,9 +219,28 @@ list( APPEND mpas_testoutput
   testoutput/rtpp.ref
   testoutput/ens_mean_variance.ref
 )
-# Create Data directory for reference output and symlink all files
+# Reference outputs depend on the precision of the MPAS build: single precision uses
+# testoutput/<name>.ref, double precision (MPAS_DOUBLE_PRECISION) testoutput/double_precision/<name>.ref.
+# The build's testoutput/<name>.ref links to the one that matches, so the comparison (the
+# "reference filename" of each yaml) and RECALIBRATE (cp through the link) use it.
+if( MPAS_DOUBLE_PRECISION )
+  set( mpas_ref_dir ${CMAKE_CURRENT_SOURCE_DIR}/testoutput/double_precision )
+  message( STATUS "mpas-jedi tests: double-precision reference outputs (testoutput/double_precision)" )
+else()
+  set( mpas_ref_dir ${CMAKE_CURRENT_SOURCE_DIR}/testoutput )
+  message( STATUS "mpas-jedi tests: single-precision reference outputs (testoutput)" )
+endif()
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/testoutput)
-link_files(${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR} ${mpas_testoutput})
+foreach( _ref IN LISTS mpas_testoutput )
+  get_filename_component( _name ${_ref} NAME )
+  if( NOT EXISTS ${mpas_ref_dir}/${_name} )
+    message( WARNING "mpas-jedi tests: no reference ${mpas_ref_dir}/${_name}" )
+  endif()
+  # replace a link from an earlier configuration (e.g. of the other precision)
+  file( REMOVE ${CMAKE_CURRENT_BINARY_DIR}/testoutput/${_name} )
+  execute_process( COMMAND ${CMAKE_COMMAND} -E create_symlink ${mpas_ref_dir}/${_name}
+                   ${CMAKE_CURRENT_BINARY_DIR}/testoutput/${_name} )
+endforeach()
 
 # Create directory for graphics and symlink all files
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/graphics)
