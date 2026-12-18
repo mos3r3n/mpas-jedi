@@ -214,7 +214,7 @@ observations:
         - name: sensorScanAngle
           order: 2
         - name: sensorScanAngle
-        obs error inflation: posterior
+        state update: corrected innovations
         update covariance: ensemble
       covariance:
         minimal required obs number: 20
