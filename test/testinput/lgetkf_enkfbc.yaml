@@ -252,6 +252,9 @@ driver:
 
 local ensemble DA:
   solver: Deterministic GETKF
+  enkf bias correction:
+    anchoring: true          # sondes, GNSS-RO and surface observations constrain the coefficients
+    tile size: 5.0e6         # m: H Bx H^T localized by tiles of about the localization length
   vertical localization:
     fraction of retained variance: 0.5
     lengthscale: 2.0
