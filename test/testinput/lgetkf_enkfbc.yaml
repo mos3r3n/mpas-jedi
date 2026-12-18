@@ -1,0 +1,271 @@
+test:
+  float relative tolerance: 1.e-6
+  float absolute tolerance: 1.e-40
+  integer tolerance: 0
+  reference filename: testoutput/lgetkf_enkfbc.ref
+  log output filename: testoutput/lgetkf_enkfbc.run
+  test output filename: testoutput/lgetkf_enkfbc.run.ref
+
+_obs error diagonal: &ObsErrorDiagonal
+  covariance model: diagonal
+
+_hor obs localization: &HorizObsLoc
+  localization method: Horizontal Gaspari-Cohn
+  lengthscale: 5.0e6
+
+_obs distribution: &ObsSpaceDistribution
+  name: Halo
+  halo size: 5.0e6
+
+geometry:
+  nml_file: "./Data/480km/namelist.atmosphere_2018041500"
+  streams_file: "./Data/480km/streams.atmosphere"
+  deallocate non-da fields: true
+  iterator dimension: 2
+
+time window:
+  begin: 2018-04-14T21:00:00Z
+  length: PT6H
+
+background:
+  members from template:
+    template:
+      date: '2018-04-15T00:00:00Z'
+      state variables:
+      - air_temperature
+      - water_vapor_mixing_ratio_wrt_moist_air
+      - eastward_wind
+      - northward_wind
+      - air_pressure_at_surface
+      - air_potential_temperature
+      - dry_air_density
+      - u
+      - water_vapor_mixing_ratio_wrt_dry_air
+      - air_pressure
+      - landmask
+      - seaice_fraction
+      - snowc
+      - skin_temperature_at_surface
+      - ivgtyp
+      - isltyp
+      - snowh
+      - vegetation_area_fraction
+      - eastward_wind_at_10m
+      - northward_wind_at_10m
+      - lai
+      - smois
+      - tslb
+      - pressure_p
+      stream name: background
+      #state variables: [air_temperature, water_vapor_mixing_ratio_wrt_moist_air, eastward_wind, northward_wind, air_pressure_at_surface]
+      filename: Data/480km/bg/ensemble/mem%mem%/mpasout.2018-04-15_00.00.00.nc
+    pattern: '%mem%'
+    zero padding: 2
+    nmembers: 5
+
+increment variables:
+- air_temperature
+- water_vapor_mixing_ratio_wrt_moist_air
+- eastward_wind
+- northward_wind
+- air_pressure_at_surface
+
+observations:
+  observers:
+  - obs space:
+      name: Radiosonde
+      distribution: *ObsSpaceDistribution
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_m.nc4
+      obsdataout:
+        engine:
+          type: H5File
+          obsfile: Data/enkf/os/obsout_lgetkf_enkfbc_sondes.nc4
+      simulated variables: [airTemperature, windEastward, windNorthward, specificHumidity]
+      obs perturbations seed: 1
+    obs operator:
+      name: VertInterp
+      #observation alias file: testinput/obsop_name_map.yaml
+    obs error: *ObsErrorDiagonal
+    obs localizations:
+    - <<: *HorizObsLoc
+    obs filters:
+    - filter: PreQC
+      maxvalue: 3
+    - filter: Background Check
+      apply at iterations: 0,1
+      threshold: 3
+
+  - obs space:
+      name: GnssroRefNCEP
+      distribution: *ObsSpaceDistribution
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2018041500_s.nc4
+      obsdataout:
+        engine:
+          type: H5File
+          obsfile: Data/enkf/os/obsout_lgetkf_enkfbc_gnssroref.nc4
+      simulated variables: [atmosphericRefractivity]
+      obs perturbations seed: 1
+    obs operator:
+      name: GnssroRefNCEP
+      obs options:
+        use_compress: 0
+    obs error: *ObsErrorDiagonal
+    obs localizations:
+    - <<: *HorizObsLoc
+    obs filters:
+    - filter: Domain Check
+      where:
+      - variable:
+          name: MetaData/height
+        minvalue: 0
+        maxvalue: 30000
+      - variable:
+          name: MetaData/earthRadiusCurvature
+        minvalue: 6250000
+        maxvalue: 6450000
+      - variable:
+          name: MetaData/geoidUndulation
+        minvalue: -200
+        maxvalue: 200
+    - filter: Background Check
+      apply at iterations: 0,1
+      threshold: 3
+    - filter: ROobserror
+      apply at iterations: 0,1
+      variable: refractivity
+      errmodel: NCEP
+
+  - obs space:
+      name: SfcCorrected
+      distribution: *ObsSpaceDistribution
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_m.nc4
+      obsdataout:
+        engine:
+          type: H5File
+          obsfile: Data/enkf/os/obsout_lgetkf_enkfbc_sfc.nc4
+      simulated variables: [stationPressure]
+      obs perturbations seed: 1
+    obs operator:
+      name: SfcCorrected
+      correction scheme to use: UKMO   # or WRFDA
+    linear obs operator:
+      name: Identity
+      #observation alias file: testinput/obsop_name_map.yaml
+    obs error: *ObsErrorDiagonal
+    obs localizations:
+    - <<: *HorizObsLoc
+    obs filters:
+    - filter: PreQC
+      maxvalue: 3
+    - filter: Difference Check
+      apply at iterations: 0,1
+      reference: MetaData/stationElevation
+      value: GeoVaLs/height_above_mean_sea_level_at_surface
+      threshold: 500
+    - filter: Background Check
+      apply at iterations: 0,1
+      threshold: 10
+
+  - obs space:
+      name: AMSUA-NOAA19
+      distribution: *ObsSpaceDistribution
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/amsua_n19_obs_2018041500_m.nc4
+      obsdataout:
+        engine:
+          type: H5File
+          obsfile: Data/enkf/os/obsout_lgetkf_enkfbc_amsua_n19.nc4
+      simulated variables: [brightnessTemperature]
+      channels: 5-7,9
+    obs error:
+      covariance model: diagonal
+    obs error: *ObsErrorDiagonal
+    obs localizations:
+    - <<: *HorizObsLoc
+    # EnKF bias correction (oops EnKFBiasCorrection): predictors and covariance as VarBC
+    # (3denvar_amsua_bc), coefficients updated by the EnKF
+    obs bias:
+      input file: Data/ufo/testinput_tier_1/satbias_amsua_n19.nc4
+      output file: Data/enkf/os/satbias_amsua_n19_lgetkf_enkfbc.nc4
+      enkf bc:
+        predictors:
+        - name: constant
+        - name: lapseRate
+          order: 2
+          tlapse: &amsua19tlap Data/ufo/testinput_tier_1/amsua_n19_tlapmean.txt
+        - name: lapseRate
+          tlapse: *amsua19tlap
+        - name: emissivityJacobian
+        - name: sensorScanAngle
+          order: 4
+        - name: sensorScanAngle
+          order: 3
+        - name: sensorScanAngle
+          order: 2
+        - name: sensorScanAngle
+        obs error inflation: diagonal
+        update covariance: ensemble
+      covariance:
+        minimal required obs number: 20
+        variance range: [1.0e-6, 10.0]
+        step size: 1.0e-4
+        largest analysis variance: 10000.0
+        prior:
+          input file: Data/ufo/testinput_tier_1/satbias_amsua_n19.nc4
+          inflation:
+            ratio: 1.1
+            ratio for small dataset: 2.0
+        output file: Data/enkf/os/satbias_cov_amsua_n19_lgetkf_enkfbc.nc4
+    obs filters:
+    - filter: Background Check
+      apply at iterations: 0,1
+      threshold: 10
+    obs operator:
+      name: CRTM
+      Absorbers: [H2O,O3]
+      SurfaceWindGeoVars: uv
+      linear obs operator:
+        Absorbers: [H2O]
+      obs options:
+        Sensor_ID: amsua_n19
+        EndianType: little_endian
+        CoefficientPath: Data/UFOCoeff/
+
+driver:
+  do test prints: true
+  do posterior observer: true
+  save posterior ensemble: true
+  save posterior ensemble increments: false
+  save posterior mean: true
+  save posterior variance: true
+
+local ensemble DA:
+  solver: Deterministic GETKF
+  vertical localization:
+    fraction of retained variance: 0.5
+    lengthscale: 2.0
+    lengthscale units: modellevel
+
+output:
+  filename: Data/enkf/model/mem%{member}%/an.lgetkf_enkfbc.$Y-$M-$D_$h.$m.$s.nc
+  stream name: analysis
+
+output variance posterior:
+  filename: Data/enkf/model/mem%{member}%/an.var.lgetkf_enkfbc.$Y-$M-$D_$h.$m.$s.nc
+  stream name: analysis
+
+#output ensemble increments:
+#  # requires external AddIncrement step with mem%{member}%/bg.$Y-$M-$D_$h.$m.$s.nc as background
+#  filename: Data/enkf/model/mem%{member}%/increment.lgetkf.$Y-$M-$D_$h.$m.$s.nc
+#  stream name: control

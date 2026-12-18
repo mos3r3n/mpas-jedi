@@ -132,6 +132,7 @@ list( APPEND mpas_testinput
   testinput/lgetkf_lpf.yaml
   testinput/lgetkf_lpf_column.yaml
   testinput/lgetkf_lpf_twostage.yaml
+  testinput/lgetkf_enkfbc.yaml
   testinput/qceff_kde.yaml
   testinput/qceff_normal.yaml
   testinput/qceff_probit.yaml
@@ -207,6 +208,7 @@ list( APPEND mpas_testoutput
   testoutput/lgetkf_lpf.ref
   testoutput/lgetkf_lpf_column.ref
   testoutput/lgetkf_lpf_twostage.ref
+  testoutput/lgetkf_enkfbc.ref
   testoutput/qceff_kde.ref
   testoutput/qceff_normal.ref
   testoutput/qceff_probit.ref
@@ -1081,6 +1083,14 @@ foreach(LPF_TEST lgetkf_lpf lgetkf_lpf_column lgetkf_lpf_twostage)
       APPLICATION enkf
       ${RECALIBRATE})
 endforeach()
+
+# GETKF with the EnKF bias correction of AMSU-A NOAA-19 (obs bias.enkf bc; predictors and
+# covariance as 3denvar_amsua_bc); reference copied from lgetkf.ref: recalibrate
+add_mpasjedi_application_test(
+    NAME lgetkf_enkfbc
+    NPE 4
+    APPLICATION enkf
+    ${RECALIBRATE})
 
 # sparse localization (local observations from a KD-tree, no dense localization vectors),
 # checked against the dense form at every grid point; reference = lgetkf.ref (same result)
