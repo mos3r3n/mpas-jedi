@@ -44,6 +44,15 @@ the update that was made.
      negative values mean the observation reduced the error. MPAS-STAT's
      `mpas-stat-efso-plot` can map and summarise them.
 
+## Consistency with the DA
+
+- EnKF bias correction (`obs bias.enkf bc`): the innovations and R* are those of the update,
+  as in the DA.
+- `driver.update obs config with geometry info` (default true) sets the Halo patch of each
+  task as in the DA.
+- The preemptive forecast itself, without the impacts, is `mpasjedi_preemptive.x`
+  (`tools/preemptive`).
+
 ## Limits
 
 - Any observation distribution works, the DA's `Halo` included: each task sums the
