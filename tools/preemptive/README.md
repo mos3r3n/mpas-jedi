@@ -44,6 +44,18 @@ obtained without running them.
 - The weights are those of the DA: the same solver, localization (also `sparse
   localization` and `local observation selection`), multiplicative inflation, RTPP/RTPS and
   EnKF bias correction (innovations and R*).
+- EnKF bias correction: the predictors are those the DA kept for its update
+  (`EnKFBCPredictorPrior<k>` in its obsout files: background mean state, or control member),
+  not `EnKFBCPredictor<k>`, which holds the last H(x) of the DA run (posterior observer or last
+  member). The posterior coefficients are not written: the DA's `obs bias.output file` is not
+  overwritten.
+- H(x) is read from the obsout files, stored in single precision: at lead time 0 the result
+  equals the DA analysis to about 1e-6 relative (bit for bit when H(x) is recomputed,
+  `driver.read HX from disk: false`).
+- The members of each forecast ensemble must be in the order of the background members
+  (member i is the run of background member i); this cannot be checked.
+- Each forecast in the list repeats the computation of the weights (cost of one DA update
+  each).
 - RTPP/RTPS act on the forecast perturbations as on the background perturbations in the DA:
   the posterior spread is relaxed towards the forecast spread.
 - With `increment variables` that differ from the state variables, as in MPAS-JEDI (u on the
@@ -63,12 +75,15 @@ obtained without running them.
 - The update is linear and uses the localization at the analysis time; the error grows with
   the lead time (L95 3-h forecast: 12 % of the change). Moving localization is used only by
   EFSO.
-- Not with `hybrid`, `scale dependent localization`, `lpf` or `cross validation`.
+- Only the deterministic LETKF and GETKF; not with `hybrid`, `scale dependent localization`,
+  `lpf` or `cross validation` (refused at start).
 
 ## Tests (oops, Lorenz 95)
 
 - `oops_l95_preemptive_letkf0_compare`, `oops_l95_preemptive_getkf0_compare`: at lead time
   0 the LETKF and GETKF members and mean are identical to the files of the DA.
+- `oops_l95_preemptive_enkfbc0_compare`: lead time 0 with EnKF bias correction and H(x),
+  QC, obs errors and predictors read from the DA's obs files: the DA's analysis to 1e-5.
 - `oops_l95_preemptive_letkf`: 3-h preemptive forecast; its change of the error equals the
   "actual change" of EFSO (-19.7686); 12 % from the real forecast from the analysis mean;
   a second update with the same solver gives the same result as a run on its own.

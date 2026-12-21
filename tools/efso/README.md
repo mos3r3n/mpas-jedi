@@ -47,7 +47,8 @@ the update that was made.
 ## Consistency with the DA
 
 - EnKF bias correction (`obs bias.enkf bc`): the innovations and R* are those of the update,
-  as in the DA.
+  as in the DA, with the predictors the DA kept (`EnKFBCPredictorPrior<k>` of its obsout
+  files). The DA's `obs bias.output file` is not rewritten.
 - `driver.update obs config with geometry info` (default true) sets the Halo patch of each
   task as in the DA.
 - The preemptive forecast itself, without the impacts, is `mpasjedi_preemptive.x`
