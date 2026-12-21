@@ -16,7 +16,7 @@ the update that was made.
      verification time. For the 6-h error at 06 UTC, that means 12-h forecasts from the
      18 UTC members.
    - Method `ensemble` (LETKF only): forecasts from the analysis members, plus the
-     forecast from the analysis mean (`efso.analysis forecast`). With RTPP/RTPS this
+     forecast from the analysis mean (`efso.forecast.from analysis`). With RTPP/RTPS this
      method overestimates the impacts.
 3. **Weights.** Write the total-energy weights as an increment file:
    ```
@@ -26,11 +26,20 @@ the update that was made.
    ```
    Options: `--region S N W E` for a target area, `--top-hpa` to ignore the levels
    above a pressure, `--moist-weight 0` for a dry norm.
-4. **EFSO.** Run `mpasjedi_efso.x efso.yaml` (see `efso.yaml`).
+4. **EFSO.** Run `mpasjedi_efso.x efso.yaml` (see `efso.yaml`). The `efso` section has
+   the sub-sections `forecast`, `verification`, `norm`, `moving localization` and
+   `output`; unknown keys are refused.
 5. **Results.** The log gives a line per obs space (total impact per term, percentage
    beneficial), and per term `EFSO <term>: sum of impacts …, actual change …`.
-   - With `preemptive` the sum and the actual change agree to rounding. If they don't,
-     the forecast ensemble or the localization does not match the assimilation.
+   - With `preemptive` and no moving localization, the sum and the actual change of the
+     preemptive forecast agree to rounding. If they don't, the forecast ensemble or the
+     localization does not match the assimilation.
+   - With `forecast.from analysis` (the real forecast from the analysis mean) the log adds
+     its actual change and the ratio of the sum of the impacts to it: close to 1 when the
+     preemptive (linear, localized) forecast stands for the real one at this lead time.
+   - With `moving localization` the log gives the mean and largest displacement of the
+     localization centres. The obs `halo size` must cover the localization radius plus the
+     largest displacement, or observations upstream are missed.
    - The obsdataout files hold `EFSO_<term>` and `EFSO_total` for each observation:
      negative values mean the observation reduced the error. MPAS-STAT's
      `mpas-stat-efso-plot` can map and summarise them.
@@ -45,6 +54,11 @@ the update that was made.
   the local observations of the update.
 - Not with `hybrid`, `scale dependent localization`, `lpf`, `cross validation` or
   `driver.use control member`.
+- Moving localization (Ota et al. 2013): the forecast error at a grid point is
+  attributed to the observations local to its upstream point (factor x wind x lead time,
+  wind of the forecast from the background mean; for column solvers such as the GETKF the
+  mean wind of the column, or `level`). It needs `sparse localization: true`. The impacts
+  then no longer add up exactly to the change.
 - For the GETKF, the forecast of a modulated perturbation is taken as the modulated
   forecast perturbation: the vertical modes are assumed not to change in time.
 - Tested on the L95 toy model (oops tests `oops_l95_efso_*`), not yet on MPAS.

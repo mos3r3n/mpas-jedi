@@ -33,7 +33,7 @@ observations:
   observers:                                 # as in the DA, except obsdatain and obsdataout:
   - obs space:
       name: Radiosonde
-      distribution: {name: Halo, halo size: 1200e3}   # as in the DA (any distribution works)
+      distribution: {name: Halo, halo size: 2000e3}   # localization radius + displacement
       obsdatain:                             # the DA's output: hofx0_<i>, EffectiveError0, ...
         engine: {type: H5File, obsfile: ./dbOut/obsout_da_sondes.h5}
       obsdataout:                            # gets EFSO_KE, EFSO_PE, EFSO_ME, EFSO_total
@@ -63,27 +63,38 @@ driver:
 
 efso:
   method: preemptive
-  forecast ensemble:                         # the background members run on to 06 UTC
-    members from template:
-      template:
-        date: '2018-04-15T06:00:00Z'
-        state variables: *stateVars
-        stream name: background
-        filename: ./fc12h/mem%mem%/mpasout.2018-04-15_06.00.00.nc
-      pattern: '%mem%'
-      zero padding: 3
-      nmembers: 20
-  verification state:                        # the verifying analysis
-    date: '2018-04-15T06:00:00Z'
-    state variables: *stateVars
-    stream name: analysis
-    filename: ./an/mean/mpasout.2018-04-15_06.00.00.nc
+  forecast:
+    ensemble:                                # the background members run on to 06 UTC
+      members from template:
+        template:
+          date: '2018-04-15T06:00:00Z'
+          state variables: *stateVars
+          stream name: background
+          filename: ./fc12h/mem%mem%/mpasout.2018-04-15_06.00.00.nc
+        pattern: '%mem%'
+        zero padding: 3
+        nmembers: 20
+    from analysis:                           # optional: the real forecast from the analysis
+      date: '2018-04-15T06:00:00Z'           # mean, for the diagnostic of the real change
+      state variables: *stateVars
+      stream name: background
+      filename: ./fc6h/mean/mpasout.2018-04-15_06.00.00.nc
+  verification:
+    state:                                   # the verifying analysis
+      date: '2018-04-15T06:00:00Z'
+      state variables: *stateVars
+      stream name: analysis
+      filename: ./an/mean/mpasout.2018-04-15_06.00.00.nc
   norm:
     weights:                                 # tools/efso/make_mpas_energy_weights.py
       date: '2018-04-15T06:00:00Z'
       filename: ./energy_weights.nc
-  terms:
-  - {name: KE, variables: [eastward_wind, northward_wind]}
-  - {name: PE, variables: [air_temperature, air_pressure_at_surface]}
-  - {name: ME, variables: [water_vapor_mixing_ratio_wrt_moist_air]}
-  output prefix: EFSO
+    terms:
+    - {name: KE, variables: [eastward_wind, northward_wind]}
+    - {name: PE, variables: [air_temperature, air_pressure_at_surface]}
+    - {name: ME, variables: [water_vapor_mixing_ratio_wrt_moist_air]}
+  moving localization:                       # Ota et al. (2013); needs sparse localization
+    factor: 0.75                             # x wind x lead time (here 6 h)
+    wind: [eastward_wind, northward_wind]    # of the forecast from the background mean
+  output:
+    prefix: EFSO
