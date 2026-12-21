@@ -37,9 +37,12 @@ the update that was made.
 
 ## Limits
 
-- Several MPI tasks need `distribution: {name: InefficientDistribution}`: every task must
-  hold all observations, because each task sums the contributions of its own grid points.
-  The run stops with a message otherwise.
+- Any observation distribution works, the DA's `Halo` included: each task sums the
+  contributions of its grid points, and the partial sums of an observation held by several
+  tasks are added up on its owner (ioda's location ids and patch flags), so each impact is
+  counted once.
+- With `sparse localization` (and `local observation selection`) the impacts use exactly
+  the local observations of the update.
 - Not with `hybrid`, `scale dependent localization`, `lpf`, `cross validation` or
   `driver.use control member`.
 - For the GETKF, the forecast of a modulated perturbation is taken as the modulated

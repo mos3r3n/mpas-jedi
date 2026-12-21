@@ -30,10 +30,10 @@ increment variables: &incVars [air_temperature, water_vapor_mixing_ratio_wrt_moi
                                eastward_wind, northward_wind, air_pressure_at_surface]
 
 observations:
-  observers:                                 # as in the DA, except:
+  observers:                                 # as in the DA, except obsdatain and obsdataout:
   - obs space:
       name: Radiosonde
-      distribution: {name: InefficientDistribution}   # every task holds all observations
+      distribution: {name: Halo, halo size: 1200e3}   # as in the DA (any distribution works)
       obsdatain:                             # the DA's output: hofx0_<i>, EffectiveError0, ...
         engine: {type: H5File, obsfile: ./dbOut/obsout_da_sondes.h5}
       obsdataout:                            # gets EFSO_KE, EFSO_PE, EFSO_ME, EFSO_total
@@ -48,6 +48,7 @@ observations:
 
 local ensemble DA:                           # as in the DA (no hybrid, SDL, lpf, cross validation)
   solver: Deterministic GETKF
+  sparse localization: true                  # faster; the impacts then use the update's local obs
   vertical localization:
     fraction of retained variance: 0.95
     lengthscale: 6000
