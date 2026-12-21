@@ -1,0 +1,25 @@
+/*
+ * (C) Copyright 2026 UCAR
+ *
+ * This software is licensed under the terms of the Apache Licence Version 2.0
+ * which can be obtained at http://www.apache.org/licenses/LICENSE-2.0.
+ */
+
+#include "oops/runs/EnsembleForecastSensitivity.h"
+#include "oops/runs/Run.h"
+
+#include "ufo/instantiateObsFilterFactory.h"
+#include "ufo/instantiateObsLocFactory.h"
+#include "ufo/ObsTraits.h"
+
+#include "mpasjedi/GeometryIterator/GeometryIterator.h"
+#include "mpasjedi/Traits.h"
+
+// Ensemble forecast sensitivity to observations (EFSO) of the LETKF/GETKF: see docs/efso.md
+int main(int argc,  char ** argv) {
+  oops::Run run(argc, argv);
+  ufo::instantiateObsLocFactory<mpas::GeometryIterator>();
+  ufo::instantiateObsFilterFactory();
+  oops::EnsembleForecastSensitivity<mpas::Traits, ufo::ObsTraits> efso;
+  return run.execute(efso);
+}

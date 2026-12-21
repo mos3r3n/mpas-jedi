@@ -30,6 +30,10 @@ ecbuild_add_executable( TARGET  ${PROJECT_NAME}_enkf.x
                         SOURCES mpasEnKF.cc
                         LIBS    ${PROJECT_NAME})
 
+ecbuild_add_executable( TARGET  ${PROJECT_NAME}_efso.x
+                        SOURCES mpasEFSO.cc
+                        LIBS    ${PROJECT_NAME})
+
 ecbuild_add_executable( TARGET  ${PROJECT_NAME}_error_covariance_toolbox.x
                         SOURCES mpasErrorCovarianceToolbox.cc
                         LIBS    ${PROJECT_NAME} saber )

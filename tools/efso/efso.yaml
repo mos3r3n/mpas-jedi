@@ -1,0 +1,88 @@
+# mpasjedi_efso.x: impact of the observations of the 2018-04-15_00 analysis on the 6-h
+# forecast error at 06 UTC (method "preemptive"). Blocks marked "as in the DA" are copied
+# from the LETKF/GETKF YAML of that cycle; see tools/efso/README.md.
+
+geometry:                                    # as in the DA
+  nml_file: ./namelist.atmosphere_2018041500
+  streams_file: ./streams.atmosphere
+  deallocate non-da fields: true
+  iterator dimension: 2
+
+time window:                                 # as in the DA
+  begin: 2018-04-14T21:00:00Z
+  length: PT6H
+
+background:                                  # members at the analysis time, as in the DA
+  members from template:
+    template:
+      date: '2018-04-15T00:00:00Z'
+      state variables: &stateVars [air_temperature, water_vapor_mixing_ratio_wrt_moist_air,
+                                   eastward_wind, northward_wind, air_pressure_at_surface,
+                                   air_pressure, air_potential_temperature, dry_air_density, u,
+                                   water_vapor_mixing_ratio_wrt_dry_air]
+      stream name: background
+      filename: ./bg/mem%mem%/mpasout.2018-04-15_00.00.00.nc
+    pattern: '%mem%'
+    zero padding: 3
+    nmembers: 20
+
+increment variables: &incVars [air_temperature, water_vapor_mixing_ratio_wrt_moist_air,
+                               eastward_wind, northward_wind, air_pressure_at_surface]
+
+observations:
+  observers:                                 # as in the DA, except:
+  - obs space:
+      name: Radiosonde
+      distribution: {name: InefficientDistribution}   # every task holds all observations
+      obsdatain:                             # the DA's output: hofx0_<i>, EffectiveError0, ...
+        engine: {type: H5File, obsfile: ./dbOut/obsout_da_sondes.h5}
+      obsdataout:                            # gets EFSO_KE, EFSO_PE, EFSO_ME, EFSO_total
+        engine: {type: H5File, obsfile: ./efso/obsout_efso_sondes.h5}
+      simulated variables: [airTemperature, windEastward, windNorthward, specificHumidity]
+    obs operator: {name: VertInterp}
+    obs error: {covariance model: diagonal}
+    obs localizations:
+    - localization method: Horizontal Gaspari-Cohn
+      lengthscale: 1200e3
+  # ... the other observers of the DA
+
+local ensemble DA:                           # as in the DA (no hybrid, SDL, lpf, cross validation)
+  solver: Deterministic GETKF
+  vertical localization:
+    fraction of retained variance: 0.95
+    lengthscale: 6000
+    lengthscale units: height
+  inflation:
+    rtps: 0.9
+    mult: 1.0
+
+driver:
+  read HX from disk: true                    # default for EFSO
+  update obs config with geometry info: false
+
+efso:
+  method: preemptive
+  forecast ensemble:                         # the background members run on to 06 UTC
+    members from template:
+      template:
+        date: '2018-04-15T06:00:00Z'
+        state variables: *stateVars
+        stream name: background
+        filename: ./fc12h/mem%mem%/mpasout.2018-04-15_06.00.00.nc
+      pattern: '%mem%'
+      zero padding: 3
+      nmembers: 20
+  verification state:                        # the verifying analysis
+    date: '2018-04-15T06:00:00Z'
+    state variables: *stateVars
+    stream name: analysis
+    filename: ./an/mean/mpasout.2018-04-15_06.00.00.nc
+  norm:
+    weights:                                 # tools/efso/make_mpas_energy_weights.py
+      date: '2018-04-15T06:00:00Z'
+      filename: ./energy_weights.nc
+  terms:
+  - {name: KE, variables: [eastward_wind, northward_wind]}
+  - {name: PE, variables: [air_temperature, air_pressure_at_surface]}
+  - {name: ME, variables: [water_vapor_mixing_ratio_wrt_moist_air]}
+  output prefix: EFSO
