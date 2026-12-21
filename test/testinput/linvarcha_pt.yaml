@@ -7,6 +7,7 @@ linear variable change tests:
     linear variable change name: Model2GeoVars
     input variables: [rain_water_pt, snow_water_pt, graupel_pt]
     output variables: [rain_water, snow_water, graupel]
+  tolerance inverse: 1.0e-8   # read by the inverse test even when it is not run
   test inverse: 0
 # (b) layer mass content only: adds the (p_k - p_k+1)/g factor
 - linear variable change:
@@ -16,6 +17,7 @@ linear variable change tests:
     - mass_content_of_rain_in_atmosphere_layer
     - mass_content_of_snow_in_atmosphere_layer
     - mass_content_of_graupel_in_atmosphere_layer
+  tolerance inverse: 1.0e-8   # read by the inverse test even when it is not run
   test inverse: 0
 # (c) both together (what the all-sky operator uses)
 - linear variable change:
@@ -28,6 +30,7 @@ linear variable change tests:
     - rain_water
     - snow_water
     - graupel
+  tolerance inverse: 1.0e-8   # read by the inverse test even when it is not run
   test inverse: 0
 geometry:
   nml_file: "./Data/480km/namelist.atmosphere_2018041500"
