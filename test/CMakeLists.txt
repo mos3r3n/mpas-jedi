@@ -133,6 +133,9 @@ list( APPEND mpas_testinput
   testinput/lgetkf_lpf_column.yaml
   testinput/lgetkf_lpf_twostage.yaml
   testinput/lgetkf_enkfbc.yaml
+  testinput/efso_lgetkf.yaml
+  testinput/efso_lgetkf_moving.yaml
+  testinput/preemptive_lgetkf.yaml
   testinput/qceff_kde.yaml
   testinput/qceff_normal.yaml
   testinput/qceff_probit.yaml
@@ -209,6 +212,9 @@ list( APPEND mpas_testoutput
   testoutput/lgetkf_lpf_column.ref
   testoutput/lgetkf_lpf_twostage.ref
   testoutput/lgetkf_enkfbc.ref
+  testoutput/efso_lgetkf.ref
+  testoutput/efso_lgetkf_moving.ref
+  testoutput/preemptive_lgetkf.ref
   testoutput/qceff_kde.ref
   testoutput/qceff_normal.ref
   testoutput/qceff_probit.ref
@@ -1098,6 +1104,36 @@ add_mpasjedi_application_test(
     NAME lgetkf_sparse
     NPE 4
     APPLICATION enkf
+    ${RECALIBRATE})
+
+# EFSO and the preemptive forecast of the GETKF (mpasjedi_efso.x, mpasjedi_preemptive.x),
+# H(x), QC and obs errors read from the obs files of lgetkf / lgetkf_sparse:
+# - efso_lgetkf: preemptive EFSO; the sum of the impacts must equal the actual change of each
+#   norm term ('test sum tolerance'), with the Halo reduction of the impacts on 4 tasks
+# - efso_lgetkf_moving: with moving localization (needs sparse localization)
+# - preemptive_lgetkf: lead time 0 (= the lgetkf analysis) and 3 h
+# The reference files are empty until recalibrated: run each test once, then
+#   cp testoutput/<name>.run.ref testoutput/<name>.ref   (in the build and in the source tree)
+# efso_lgetkf also checks its closure on every run, with or without a reference.
+add_mpasjedi_application_test(
+    NAME efso_lgetkf
+    NPE 4
+    APPLICATION efso
+    DEPENDS lgetkf
+    ${RECALIBRATE})
+
+add_mpasjedi_application_test(
+    NAME efso_lgetkf_moving
+    NPE 4
+    APPLICATION efso
+    DEPENDS lgetkf_sparse
+    ${RECALIBRATE})
+
+add_mpasjedi_application_test(
+    NAME preemptive_lgetkf
+    NPE 4
+    APPLICATION preemptive
+    DEPENDS lgetkf
     ${RECALIBRATE})
 
 # sequential solvers (oops SequentialEnsembleSolver): EAKF; QCEFF with normal priors (same
