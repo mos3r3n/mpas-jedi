@@ -250,13 +250,10 @@ efso:
                         eastward_wind, northward_wind, air_pressure_at_surface]
       stream name: background
       filename: Data/480km/bg/mpasout.2018-04-15_03.00.00.nc
-  norm:                            # C = scalar I (no energy weights in the test data)
-    scalar: 1.0
-    terms:
-    - {name: wind, variables: [eastward_wind, northward_wind]}
-    - {name: temperature, variables: [air_temperature]}
-    - {name: moisture, variables: [water_vapor_mixing_ratio_wrt_moist_air]}
-    - {name: surface pressure, variables: [air_pressure_at_surface]}
+  norm:                            # total energy, weights computed by EFSO (terms KE, PE, ME);
+    total energy:                  # layer masses from air_pressure of the verification file
+      reference temperature: 280.0
+      reference pressure: 1.0e5
   moving localization:
     factor: 0.75                   # x column-mean wind of the forecast mean x 3 h
     wind: [eastward_wind, northward_wind]

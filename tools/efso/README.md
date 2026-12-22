@@ -18,14 +18,27 @@ the update that was made.
    - Method `ensemble` (LETKF only): forecasts from the analysis members, plus the
      forecast from the analysis mean (`efso.forecast.from analysis`). With RTPP/RTPS this
      method overestimates the impacts.
-3. **Weights.** Write the total-energy weights as an increment file:
+3. **Norm.** The total-energy norm (Ehrendorfer et al. 1999) is computed by EFSO itself
+   from the geometry (cell areas) and the layer masses (pressure thickness):
+   ```yaml
+   norm:
+     total energy:
+       reference temperature: 280.0    # K
+       reference pressure: 1.0e5       # Pa
+       moist weight: 1.0               # 0: dry norm
+       region: [-5, 10, 95, 110]       # optional [S, N, W, E] degrees
+       top pressure: 10000.0           # optional, Pa: layers above get no weight
+       # pressure variable: air_pressure, pressure state: {...} (default: the
+       # verification file, read with air_pressure only)
+   ```
+   The terms are KE (winds), PE (temperature and surface pressure) and ME (moisture), in
+   J/kg; `norm.terms` overrides them. Alternatively write the weights to a file with
+   `make_mpas_energy_weights.py` and give `norm.weights` (the same formula):
    ```
    python tools/efso/make_mpas_energy_weights.py --template <an increment written by
        MPAS-JEDI> --grid <invariant> --state <background mean> \
        --map <u name>=u <v name>=v <T name>=T <q name>=q <ps name>=ps --out energy_weights.nc
    ```
-   Options: `--region S N W E` for a target area, `--top-hpa` to ignore the levels
-   above a pressure, `--moist-weight 0` for a dry norm.
 4. **EFSO.** Run `mpasjedi_efso.x efso.yaml` (see `efso.yaml`). The `efso` section has
    the sub-sections `forecast`, `verification`, `norm`, `moving localization` and
    `output`; unknown keys are refused.

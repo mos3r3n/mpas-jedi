@@ -85,14 +85,12 @@ efso:
       state variables: *stateVars
       stream name: analysis
       filename: ./an/mean/mpasout.2018-04-15_06.00.00.nc
-  norm:
-    weights:                                 # tools/efso/make_mpas_energy_weights.py
-      date: '2018-04-15T06:00:00Z'
-      filename: ./energy_weights.nc
-    terms:
-    - {name: KE, variables: [eastward_wind, northward_wind]}
-    - {name: PE, variables: [air_temperature, air_pressure_at_surface]}
-    - {name: ME, variables: [water_vapor_mixing_ratio_wrt_moist_air]}
+  norm:                                      # total energy, computed by EFSO: terms KE, PE, ME
+    total energy:                            # (J/kg); or weights: {...} from
+      reference temperature: 280.0           # make_mpas_energy_weights.py
+      reference pressure: 1.0e5
+      region: [-5.0, 10.0, 95.0, 110.0]      # optional: the target area [S, N, W, E]
+      top pressure: 10000.0                  # optional: layers above 100 hPa left out
   moving localization:                       # Ota et al. (2013); needs sparse localization
     factor: 0.75                             # x wind x lead time (here 6 h)
     wind: [eastward_wind, northward_wind]    # of the forecast from the background mean
