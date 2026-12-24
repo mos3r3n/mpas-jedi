@@ -137,6 +137,7 @@ list( APPEND mpas_testinput
   testinput/efso_lgetkf_moving.yaml
   testinput/efso_lgetkf_region.yaml
   testinput/preemptive_lgetkf.yaml
+  testinput/preemptive_lgetkf_flow.yaml
   testinput/qceff_kde.yaml
   testinput/qceff_normal.yaml
   testinput/qceff_probit.yaml
@@ -218,6 +219,7 @@ list( APPEND mpas_testoutput
   testoutput/efso_lgetkf_moving.ref
   testoutput/efso_lgetkf_region.ref
   testoutput/preemptive_lgetkf.ref
+  testoutput/preemptive_lgetkf_flow.ref
   testoutput/qceff_kde.ref
   testoutput/qceff_normal.ref
   testoutput/qceff_probit.ref
@@ -1115,6 +1117,8 @@ add_mpasjedi_application_test(
 # - efso_lgetkf_region: dry total-energy norm over 30S-30N, 60-180E, below 200 hPa
 # - efso_lgetkf_moving: with moving localization (needs sparse localization)
 # - preemptive_lgetkf: lead time 0 (= the lgetkf analysis) and 3 h
+# - preemptive_lgetkf_flow: the same with flow-dependent localization (Brook, Bishop and
+#   Protat 2026), members and H(x) smoothed over 1000 km
 # The reference files are empty until recalibrated: run each test once, then
 #   cp testoutput/<name>.run.ref testoutput/<name>.ref   (in the build and in the source tree)
 # efso_lgetkf and efso_lgetkf_region also check their closure on every run, with or without a reference.
@@ -1141,6 +1145,13 @@ add_mpasjedi_application_test(
 
 add_mpasjedi_application_test(
     NAME preemptive_lgetkf
+    NPE 4
+    APPLICATION preemptive
+    DEPENDS lgetkf
+    ${RECALIBRATE})
+
+add_mpasjedi_application_test(
+    NAME preemptive_lgetkf_flow
     NPE 4
     APPLICATION preemptive
     DEPENDS lgetkf

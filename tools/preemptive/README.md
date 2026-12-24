@@ -68,17 +68,72 @@ obtained without running them.
   values are not weighted: compare one variable's values with each other, not across
   variables. For an energy norm and the contribution of each observation use EFSO.
 
+## Flow-dependent localization (`localization: flow`)
+
+After Brook, Bishop and Protat (2026, arXiv:2611.34977), a variant of SENCORP (Bishop and
+Hodyss 2007, 2009); the same method as `localization: flow` in MPAS-STAT
+(`mpas-stat-preempt`), which this implementation reproduces to single precision.
+
+```yaml
+preemptive:
+  localization: flow
+  flow:
+    smoothing scale: 100.          # km, members and H(x); 0: none
+    smoothing epsilon: 0.01        # fades the update where the smoothed spread is small
+    observation vertical std: 0.   # H(x) smoothing in the vertical coordinate; 0: horizontal
+    observation vertical log: false
+    influence: 1.                  # observation errors / influence, (0, 1]
+    rtbf: 0.                       # relaxation of the whole update to the forecast
+    mean only: false
+  forecasts: [...]
+```
+
+- The localized covariance between any two values, at the observation time or at the forecast
+  time, is `sqrt(s s^T) o (W W^T)^3`: `s` the raw ensemble variance, `W` the members smoothed
+  in space and normalized to unit variance. `W` comes from the H(x) at the observation time
+  and from the forecast at each forecast time, so the localization moves and deforms with the
+  flow: no cutoff, wind or advection factor.
+- It is the covariance of a modulated ensemble, the products of three smoothed members:
+  N(N+1)(N+2)/6 of them (30 members: 4,960; 40: 11,480). One gain-form ETKF (Bishop, Whitaker
+  and Lei 2017) for all observations together gives coefficients that update the N members at
+  every grid point. The eigenproblem has the size of the modulated ensemble or of the number
+  of observations, whichever is smaller; in the modulated-ensemble space every task holds an
+  M x M matrix (30 members: 200 MB per task).
+- Smoothing: the mesh values (level by level, each increment variable) are averaged on
+  quasi-uniform points `smoothing scale` apart and interpolated back; the H(x) are averaged
+  over the observations of the same obs space and variable within 3 kernel standard deviations
+  (0.72 `smoothing scale`). The paper smooths a gridded radar field with a discrete cosine
+  transform, which does not apply to the MPAS mesh.
+- With a Halo obs distribution, the H(x) smoothing uses the observations of the task and its
+  halo: the halo should exceed the patch by 3 x 0.72 `smoothing scale`.
+- The vertical coordinate of the H(x) smoothing is the one of the obs space's UFO `Vertical
+  localization` (add one to `obs localizations`; its factors are not used in this mode). Without
+  it, the H(x) of one variable at all heights are averaged together: give one to conventional
+  profiles (sondes, aircraft, GNSS-RO). Different channels or variables are never mixed.
+- From the DA: the observations, H(x), QC, errors and EnKF bias correction, and the posterior
+  inflation (RTPP/RTPS). Not applied: its localization, prior multiplicative inflation and
+  adaptive inflation. Needs `iterator dimension: 2` (columns of the same layout).
+- The log gives the fit to the observations before and after the update, normalized by the
+  errors, and the spread: compare `after` with the O-A of the DA.
+
 ## Limits
 
 - Not with `driver.use control member` (the dual-resolution control): the members are
   centred on their own mean.
-- The update is linear and uses the localization at the analysis time; the error grows with
-  the lead time (L95 3-h forecast: 12 % of the change). Moving localization is used only by
-  EFSO.
+- The update is linear; with `localization: distance` it uses the localization at the
+  analysis time and the error grows with the lead time (L95 3-h forecast: 12 % of the
+  change). Moving localization is used only by EFSO; `localization: flow` moves with the
+  flow by construction.
 - Only the deterministic LETKF and GETKF; not with `hybrid`, `scale dependent localization`,
   `lpf` or `cross validation` (refused at start).
 
 ## Tests (oops, Lorenz 95)
+
+- `oops_assimilation_preemptive_flow(_1pe)`: the flow-dependent update against the explicit
+  Kalman formulas (mean and square-root perturbation update) in both eigenproblems, the mesh
+  and H(x) smoothers, and the same results on 1 and 4 tasks.
+- `oops_l95_preemptive_flow`: 3-h preemptive forecast with `localization: flow`.
+- mpas-jedi `preemptive_lgetkf_flow`: as `preemptive_lgetkf`, with `localization: flow`.
 
 - `oops_l95_preemptive_letkf0_compare`, `oops_l95_preemptive_getkf0_compare`: at lead time
   0 the LETKF and GETKF members and mean are identical to the files of the DA.
