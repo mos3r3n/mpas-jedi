@@ -168,6 +168,7 @@ list( APPEND mpas_testoutput
   testoutput/3denvar_multi_resolution.ref
   testoutput/3denvar_multi_resolution_regional.ref
   testoutput/3denvar_amsua_allsky.ref
+  testoutput/3denvar_amsua_allsky_pt.ref
   testoutput/3denvar_amsua_bc.ref
   testoutput/3dfgat.ref
   testoutput/3dfgat_pseudo.ref
@@ -949,8 +950,6 @@ add_mpasjedi_application_test(
     ${RECALIBRATE})
 
 # hydrometeors analyzed as power-transformed control variables (<name>_pt)
-# TODO: generate testoutput/3denvar_amsua_allsky_pt.ref with RECALIBRATE_CTEST_REFS=ON,
-#       then add it to the testoutput file list above
 add_mpasjedi_application_test(
     NAME 3denvar_amsua_allsky_pt
     APPLICATION variational
