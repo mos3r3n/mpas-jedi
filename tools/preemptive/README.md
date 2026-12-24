@@ -105,7 +105,11 @@ preemptive:
   (0.72 `smoothing scale`). The paper smooths a gridded radar field with a discrete cosine
   transform, which does not apply to the MPAS mesh.
 - With a Halo obs distribution, the H(x) smoothing uses the observations of the task and its
-  halo: the halo should exceed the patch by 3 x 0.72 `smoothing scale`.
+  halo: the halo should exceed the patch by 3 x 0.72 `smoothing scale` (warned otherwise).
+  On several tasks, distributions other than `Halo` and `InefficientDistribution` (e.g. the
+  default RoundRobin) are refused. At most 48 members (20,000 modulated members).
+- Mesh cells all weigh the same in the smoothing (MPAS-STAT weighs them by `areaCell`): the
+  same on a quasi-uniform mesh, not on a variable-resolution one.
 - The vertical coordinate of the H(x) smoothing is the one of the obs space's UFO `Vertical
   localization` (add one to `obs localizations`; its factors are not used in this mode). Without
   it, the H(x) of one variable at all heights are averaged together: give one to conventional
