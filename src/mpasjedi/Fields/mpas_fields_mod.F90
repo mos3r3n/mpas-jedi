@@ -513,8 +513,11 @@ subroutine update_diagnostic_fields(geom, subFields, ngrid)
    call mpas_pool_get_subpool(geom % domain % blocklist % structs,'state',state)
    call mpas_pool_get_dimension(state, 'index_qv', index_qv)
 
-   call theta_to_temp(theta % array(:,1:ngrid), pressure % array(:,1:ngrid), temperature % array(:,1:ngrid))
-   call w_to_q( scalars % array(index_qv,:,1:ngrid) , specific_humidity % array(:,1:ngrid) )
+   ! a state may hold only some of the analysis fields (e.g., only air_pressure)
+   if (associated(temperature)) &
+      call theta_to_temp(theta % array(:,1:ngrid), pressure % array(:,1:ngrid), temperature % array(:,1:ngrid))
+   if (associated(specific_humidity)) &
+      call w_to_q( scalars % array(index_qv,:,1:ngrid) , specific_humidity % array(:,1:ngrid) )
 
    ! Only accept background refl10cm no lower than 0 dBZ
    call da_posdef( subFields, ['equivalent_reflectivity_factor'])
