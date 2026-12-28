@@ -133,6 +133,8 @@ list( APPEND mpas_testinput
   testinput/lgetkf_hybrid_adaptive.yaml
   testinput/lgetkf_hybrid_bsample.yaml
   testinput/lgetkf_sdl_filter.yaml
+  testinput/lgetkf_regional.yaml
+  testinput/lgetkf_sdl_filter_regional.yaml
   testinput/lgetkf_height_vloc.yaml
   testinput/lgetkf_sparse.yaml
   testinput/lpf.yaml
@@ -222,6 +224,8 @@ list( APPEND mpas_testoutput
   testoutput/lgetkf_hybrid_adaptive.ref
   testoutput/lgetkf_hybrid_bsample.ref
   testoutput/lgetkf_sdl_filter.ref
+  testoutput/lgetkf_regional.ref
+  testoutput/lgetkf_sdl_filter_regional.ref
   testoutput/lgetkf_height_vloc.ref
   testoutput/lgetkf_sparse.ref
   testoutput/lpf.ref
@@ -398,6 +402,10 @@ link_dir(${mpas-jedi_data_testinput_tier_1_local}/384km/bg
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${DATA_DIR_NAME}/480km)
 link_dir(${mpas-jedi_data_testinput_tier_1_local}/480km/bg
          ${CMAKE_CURRENT_BINARY_DIR}/${DATA_DIR_NAME}/480km/bg)
+# regional (conus480km) EnKF ensemble: the global 480 km members cut onto the conus mesh
+# (tools/regional/extract_regional_state.py; exact copies, the cells are a subset)
+link_dir(${CMAKE_CURRENT_SOURCE_DIR}/testdata/480km_regional
+         ${CMAKE_CURRENT_BINARY_DIR}/${DATA_DIR_NAME}/480km/regional)
 
 #appendable obs
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${DATA_DIR_NAME}/obs)
@@ -1125,6 +1133,19 @@ add_mpasjedi_application_test(
 add_mpasjedi_application_test(
     NAME lgetkf_sdl_filter
     NPE 4
+    APPLICATION enkf
+    ${RECALIBRATE})
+
+# regional GETKF on the conus480km limited-area mesh (1 task: no partition files), sondes and
+# surface pressure inside the domain; plain, and with SDL bands filtered online (the diffusion
+# has no flux through the lateral boundary)
+add_mpasjedi_application_test(
+    NAME lgetkf_regional
+    APPLICATION enkf
+    ${RECALIBRATE})
+
+add_mpasjedi_application_test(
+    NAME lgetkf_sdl_filter_regional
     APPLICATION enkf
     ${RECALIBRATE})
 

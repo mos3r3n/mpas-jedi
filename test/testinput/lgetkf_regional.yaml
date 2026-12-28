@@ -1,0 +1,163 @@
+test:
+  float relative tolerance: 1.e-6
+  float absolute tolerance: 1.e-40
+  integer tolerance: 0
+  reference filename: testoutput/lgetkf_regional.ref
+  log output filename: testoutput/lgetkf_regional.run
+  test output filename: testoutput/lgetkf_regional.run.ref
+
+_obs error diagonal: &ObsErrorDiagonal
+  covariance model: diagonal
+
+_hor obs localization: &HorizObsLoc
+  localization method: Horizontal Gaspari-Cohn
+  lengthscale: 3.0e6
+
+_obs distribution: &ObsSpaceDistribution
+  name: Halo
+  halo size: 3.0e6
+
+geometry:
+  nml_file: "./Data/480km/namelist.atmosphere_2018041500_regional"
+  streams_file: "./Data/480km/streams.atmosphere_regional"
+  deallocate non-da fields: true
+  iterator dimension: 2
+
+time window:
+  begin: 2018-04-14T21:00:00Z
+  length: PT6H
+
+background:
+  members from template:
+    template:
+      date: '2018-04-15T00:00:00Z'
+      state variables:
+      - air_temperature
+      - water_vapor_mixing_ratio_wrt_moist_air
+      - eastward_wind
+      - northward_wind
+      - air_pressure_at_surface
+      - air_potential_temperature
+      - dry_air_density
+      - u
+      - water_vapor_mixing_ratio_wrt_dry_air
+      - air_pressure
+      - landmask
+      - seaice_fraction
+      - snowc
+      - skin_temperature_at_surface
+      - ivgtyp
+      - isltyp
+      - snowh
+      - vegetation_area_fraction
+      - eastward_wind_at_10m
+      - northward_wind_at_10m
+      - lai
+      - smois
+      - tslb
+      - pressure_p
+      stream name: background
+      #state variables: [air_temperature, water_vapor_mixing_ratio_wrt_moist_air, eastward_wind, northward_wind, air_pressure_at_surface]
+      filename: Data/480km/regional/ensemble/mem%mem%/conus480km.mpasout.2018-04-15_00.00.00.nc
+    pattern: '%mem%'
+    zero padding: 2
+    nmembers: 5
+
+increment variables:
+- air_temperature
+- water_vapor_mixing_ratio_wrt_moist_air
+- eastward_wind
+- northward_wind
+- air_pressure_at_surface
+
+observations:
+  observers:
+  - obs space:
+      name: Radiosonde
+      distribution: *ObsSpaceDistribution
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sondes_obs_2018041500_m.nc4
+      obsdataout:
+        engine:
+          type: H5File
+          obsfile: Data/enkf/os/obsout_lgetkf_regional_sondes.nc4
+      simulated variables: [airTemperature, windEastward, windNorthward, specificHumidity]
+      obs perturbations seed: 1
+    obs operator:
+      name: VertInterp
+      #observation alias file: testinput/obsop_name_map.yaml
+    obs error: *ObsErrorDiagonal
+    obs localizations:
+    - <<: *HorizObsLoc
+    obs filters:
+    - filter: Bounds Check                # inside the regional domain
+      filter variables:
+      - name: airTemperature
+      - name: windEastward
+      - name: windNorthward
+      - name: specificHumidity
+      test variables:
+      - name: GeoVaLs/observable_domain_mask
+        minvalue: 0.0
+        maxvalue: 1.0
+    - filter: PreQC
+      maxvalue: 3
+    - filter: Background Check
+      apply at iterations: 0,1
+      threshold: 3
+
+  - obs space:
+      name: SfcCorrected
+      distribution: *ObsSpaceDistribution
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/sfc_obs_2018041500_m.nc4
+      obsdataout:
+        engine:
+          type: H5File
+          obsfile: Data/enkf/os/obsout_lgetkf_regional_sfc.nc4
+      simulated variables: [stationPressure]
+      obs perturbations seed: 1
+    obs operator:
+      name: SfcCorrected
+      correction scheme to use: UKMO   # or WRFDA
+    linear obs operator:
+      name: Identity
+      #observation alias file: testinput/obsop_name_map.yaml
+    obs error: *ObsErrorDiagonal
+    obs localizations:
+    - <<: *HorizObsLoc
+    obs filters:
+    - filter: Bounds Check                # inside the regional domain
+      filter variables:
+      - name: stationPressure
+      test variables:
+      - name: GeoVaLs/observable_domain_mask
+        minvalue: 0.0
+        maxvalue: 1.0
+    - filter: PreQC
+      maxvalue: 3
+    - filter: Difference Check
+      apply at iterations: 0,1
+      reference: MetaData/stationElevation
+      value: GeoVaLs/height_above_mean_sea_level_at_surface
+      threshold: 500
+    - filter: Background Check
+      apply at iterations: 0,1
+      threshold: 10
+
+output:
+  filename: Data/enkf/model/mem%{member}%/an.lgetkf_regional.$Y-$M-$D_$h.$m.$s.nc
+  stream name: analysis
+
+output variance posterior:
+  filename: Data/enkf/model/mem%{member}%/an.var.lgetkf_regional.$Y-$M-$D_$h.$m.$s.nc
+  stream name: analysis
+
+#output ensemble increments:
+#  # requires external AddIncrement step with mem%{member}%/bg.$Y-$M-$D_$h.$m.$s.nc as background
+#  filename: Data/enkf/model/mem%{member}%/increment.lgetkf.$Y-$M-$D_$h.$m.$s.nc
+#  stream name: control
