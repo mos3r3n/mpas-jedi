@@ -1,7 +1,7 @@
 # eakf.yaml as a hybrid EAKF (DART hybrid EAKF, oops SequentialEnsembleSolver): 5 members plus
 # 5 static members (EnsForCov at 00 UTC), blended prior variance and regression, adaptive
 # weight alpha (prior 0.5) and static scaling f_s estimated from the innovations; the static
-# part is not updated.
+# part gets the same square-root update as the members (update static part: true, default).
 
 test:
   float relative tolerance: 1.e-6
