@@ -227,6 +227,7 @@ local ensemble DA:
     fraction of retained variance: 0.5
     lengthscale: 2.0
     lengthscale units: modellevel
+  fortran ETKF: false
   hybrid:
     weight: 0.5
     # 10 samples of N(0, B) drawn online from the static B of 3dhybrid_bumpcov_bumploc
