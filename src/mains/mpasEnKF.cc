@@ -8,6 +8,8 @@
 #include "oops/runs/LocalEnsembleDA.h"
 #include "oops/runs/Run.h"
 
+#include "saber/oops/instantiateCovarFactory.h"
+
 #include "ufo/instantiateObsFilterFactory.h"
 #include "ufo/instantiateObsLocFactory.h"
 #include "ufo/ObsTraits.h"
@@ -17,6 +19,7 @@
 
 int main(int argc,  char ** argv) {
   oops::Run run(argc, argv);
+  saber::instantiateCovarFactory<mpas::Traits>();   // hybrid: static covariance
   ufo::instantiateObsLocFactory<mpas::GeometryIterator>();
   ufo::instantiateObsFilterFactory();
   oops::LocalEnsembleDA<mpas::Traits, ufo::ObsTraits> enkf;

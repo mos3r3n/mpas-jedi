@@ -28,7 +28,7 @@ ecbuild_add_executable( TARGET  ${PROJECT_NAME}_hofx3d.x
 
 ecbuild_add_executable( TARGET  ${PROJECT_NAME}_enkf.x
                         SOURCES mpasEnKF.cc
-                        LIBS    ${PROJECT_NAME})
+                        LIBS    ${PROJECT_NAME} saber )
 
 ecbuild_add_executable( TARGET  ${PROJECT_NAME}_efso.x
                         SOURCES mpasEFSO.cc

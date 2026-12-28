@@ -126,6 +126,7 @@ list( APPEND mpas_testinput
   testinput/eakf.yaml
   testinput/eakf_vloc.yaml
   testinput/lgetkf.yaml
+  testinput/lgetkf_hybrid_bsample.yaml
   testinput/lgetkf_height_vloc.yaml
   testinput/lgetkf_sparse.yaml
   testinput/lpf.yaml
@@ -208,6 +209,7 @@ list( APPEND mpas_testoutput
   testoutput/eakf.ref
   testoutput/eakf_vloc.ref
   testoutput/lgetkf.ref
+  testoutput/lgetkf_hybrid_bsample.ref
   testoutput/lgetkf_height_vloc.ref
   testoutput/lgetkf_sparse.ref
   testoutput/lpf.ref
@@ -1071,6 +1073,15 @@ add_mpasjedi_application_test(
     NAME lgetkf
     NPE 4
     APPLICATION enkf
+    ${RECALIBRATE})
+
+# hybrid GETKF with static members drawn online from the BUMP B (1 task: the NICAS files of
+# parameters_bumpcov)
+add_mpasjedi_application_test(
+    NAME lgetkf_hybrid_bsample
+    APPLICATION enkf
+    DEPENDS parameters_bumpcov
+    LABELS tier2
     ${RECALIBRATE})
 
 # local particle filter in the LETKF framework (LNETF, tempering, hybrid with LETKF);
