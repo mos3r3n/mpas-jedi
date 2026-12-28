@@ -132,6 +132,7 @@ list( APPEND mpas_testinput
   testinput/lgetkf_hybrid.yaml
   testinput/lgetkf_hybrid_adaptive.yaml
   testinput/lgetkf_hybrid_bsample.yaml
+  testinput/lgetkf_sdl_filter.yaml
   testinput/lgetkf_height_vloc.yaml
   testinput/lgetkf_sparse.yaml
   testinput/lpf.yaml
@@ -220,6 +221,7 @@ list( APPEND mpas_testoutput
   testoutput/lgetkf_hybrid.ref
   testoutput/lgetkf_hybrid_adaptive.ref
   testoutput/lgetkf_hybrid_bsample.ref
+  testoutput/lgetkf_sdl_filter.ref
   testoutput/lgetkf_height_vloc.ref
   testoutput/lgetkf_sparse.ref
   testoutput/lpf.ref
@@ -1116,6 +1118,14 @@ add_mpasjedi_application_test(
     APPLICATION enkf
     DEPENDS parameters_bumpcov
     LABELS tier2
+    ${RECALIBRATE})
+
+# scale-dependent localization, two bands filtered online from the members (oops::Diffusion
+# low-passes of 1500 and 800 km) with their own obs localizations
+add_mpasjedi_application_test(
+    NAME lgetkf_sdl_filter
+    NPE 4
+    APPLICATION enkf
     ${RECALIBRATE})
 
 # local particle filter in the LETKF framework (LNETF, tempering, hybrid with LETKF);
