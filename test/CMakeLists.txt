@@ -125,6 +125,7 @@ list( APPEND mpas_testinput
   testinput/letkf_3dloc.yaml
   testinput/letkf_3dloc_hybrid.yaml
   testinput/eakf.yaml
+  testinput/eakf_hybrid.yaml
   testinput/eakf_vloc.yaml
   testinput/lgetkf.yaml
   testinput/lgetkf_hybrid.yaml
@@ -211,6 +212,7 @@ list( APPEND mpas_testoutput
   testoutput/letkf_3dloc.ref
   testoutput/letkf_3dloc_hybrid.ref
   testoutput/eakf.ref
+  testoutput/eakf_hybrid.ref
   testoutput/eakf_vloc.ref
   testoutput/lgetkf.ref
   testoutput/lgetkf_hybrid.ref
@@ -1201,8 +1203,9 @@ add_mpasjedi_application_test(
 # sequential solvers (oops SequentialEnsembleSolver): EAKF; QCEFF with normal priors (same
 # result as EAKF), rank histogram priors, and probit-space regression; *_vloc: 3D iterator and
 # AMSU-A vertical localization at the height of each channel's weighting-function peak
-# (references copied from lgetkf.ref: recalibrate)
-foreach(SEQ_TEST eakf qceff_normal qceff_rhf qceff_kde qceff_probit eakf_vloc qceff_vloc)
+# (references copied from lgetkf.ref: recalibrate); eakf_hybrid: hybrid EAKF with 5 static
+# members (EnsForCov), adaptive weight and estimated static scaling (references empty)
+foreach(SEQ_TEST eakf eakf_hybrid qceff_normal qceff_rhf qceff_kde qceff_probit eakf_vloc qceff_vloc)
 add_mpasjedi_application_test(
     NAME ${SEQ_TEST}
     NPE 4
