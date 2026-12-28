@@ -123,9 +123,12 @@ list( APPEND mpas_testinput
   testinput/hofx4d_pseudo.yaml
   testinput/increment.yaml
   testinput/letkf_3dloc.yaml
+  testinput/letkf_3dloc_hybrid.yaml
   testinput/eakf.yaml
   testinput/eakf_vloc.yaml
   testinput/lgetkf.yaml
+  testinput/lgetkf_hybrid.yaml
+  testinput/lgetkf_hybrid_adaptive.yaml
   testinput/lgetkf_hybrid_bsample.yaml
   testinput/lgetkf_height_vloc.yaml
   testinput/lgetkf_sparse.yaml
@@ -206,9 +209,12 @@ list( APPEND mpas_testoutput
   testoutput/hofx4d.ref
   testoutput/hofx4d_pseudo.ref
   testoutput/letkf_3dloc.ref
+  testoutput/letkf_3dloc_hybrid.ref
   testoutput/eakf.ref
   testoutput/eakf_vloc.ref
   testoutput/lgetkf.ref
+  testoutput/lgetkf_hybrid.ref
+  testoutput/lgetkf_hybrid_adaptive.ref
   testoutput/lgetkf_hybrid_bsample.ref
   testoutput/lgetkf_height_vloc.ref
   testoutput/lgetkf_sparse.ref
@@ -1071,6 +1077,30 @@ add_mpasjedi_application_test(
 
 add_mpasjedi_application_test(
     NAME lgetkf
+    NPE 4
+    APPLICATION enkf
+    ${RECALIBRATE})
+
+# hybrid (static-ensemble) EnKF, local ensemble DA.hybrid: 5 members + 5 static members
+# (EnsForCov at 00 UTC)
+# - lgetkf_hybrid: GETKF, fixed weight 0.5, ensemble-only member update
+# - lgetkf_hybrid_adaptive: adaptive weight and estimated static scaling, modulated static
+#   members, hybrid member update
+# - letkf_3dloc_hybrid: LETKF, own (tighter) static obs localization, Z method
+add_mpasjedi_application_test(
+    NAME lgetkf_hybrid
+    NPE 4
+    APPLICATION enkf
+    ${RECALIBRATE})
+
+add_mpasjedi_application_test(
+    NAME lgetkf_hybrid_adaptive
+    NPE 4
+    APPLICATION enkf
+    ${RECALIBRATE})
+
+add_mpasjedi_application_test(
+    NAME letkf_3dloc_hybrid
     NPE 4
     APPLICATION enkf
     ${RECALIBRATE})
