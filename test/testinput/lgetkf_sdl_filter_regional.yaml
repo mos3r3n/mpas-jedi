@@ -23,8 +23,9 @@ _band obs localizations: &BandObsLoc
     lengthscale: 2.0e6
 
 _obs distribution: &ObsSpaceDistribution
-  name: Halo
-  halo size: 3.0e6
+  # all obs on every task: the Halo distribution drops the obs beyond the halo of the
+  # regional domain, which ufo's QC summary counts as missing (numRecognizedFlags == gnlocs)
+  name: InefficientDistribution
 
 geometry:
   nml_file: "./Data/480km/namelist.atmosphere_2018041500_regional"
