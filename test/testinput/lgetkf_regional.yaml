@@ -149,6 +149,22 @@ observations:
       apply at iterations: 0,1
       threshold: 10
 
+driver:
+  do test prints: true
+  do posterior observer: true
+  save posterior ensemble: true
+  save posterior ensemble increments: false
+  save posterior mean: true
+  save posterior variance: true
+
+local ensemble DA:
+  solver: Deterministic GETKF
+  vertical localization:
+    fraction of retained variance: 0.5
+    lengthscale: 2.0
+    lengthscale units: modellevel
+
+
 output:
   filename: Data/enkf/model/mem%{member}%/an.lgetkf_regional.$Y-$M-$D_$h.$m.$s.nc
   stream name: analysis
